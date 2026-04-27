@@ -1,6 +1,7 @@
 import type { Config } from "tailwindcss";
 
 const config: Config = {
+  darkMode: "class",
   content: [
     "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
@@ -9,11 +10,64 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        background: "var(--background)",
-        foreground: "var(--foreground)",
+        "surface-container-high": "#dce9ff",
+        "surface-container-low": "#eff4ff",
+        "secondary-container": "#6cf8bb",
+        "surface-tint": "#4f6073",
+        "on-primary-fixed-variant": "#38485a",
+        "tertiary-fixed": "#feddb5",
+        "error-container": "#ffdad6",
+        "on-surface-variant": "#44474c",
+        "on-secondary-fixed": "#002113",
+        "on-background": "#0b1c30",
+        "on-error": "#ffffff",
+        "surface": "#f8f9ff",
+        "on-tertiary-fixed-variant": "#584326",
+        "tertiary-container": "#38260b",
+        "surface-variant": "#d3e4fe",
+        "surface-dim": "#cbdbf5",
+        "outline": "#74777d",
+        "tertiary-fixed-dim": "#e1c29b",
+        "primary-fixed": "#d2e4fb",
+        "surface-bright": "#f8f9ff",
+        "surface-container-highest": "#d3e4fe",
+        "primary": "#041627",
+        "inverse-surface": "#213145",
+        "on-error-container": "#93000a",
+        "inverse-primary": "#b7c8de",
+        "surface-container-lowest": "#ffffff",
+        "on-primary-container": "#8192a7",
+        "tertiary": "#211200",
+        "surface-container": "#e5eeff",
+        "on-surface": "#0b1c30",
+        "on-secondary-fixed-variant": "#005236",
+        "on-primary": "#ffffff",
+        "background": "#f8f9ff",
+        "on-primary-fixed": "#0b1d2d",
+        "primary-fixed-dim": "#b7c8de",
+        "on-tertiary-fixed": "#281802",
+        "on-tertiary": "#ffffff",
+        "secondary-fixed": "#6ffbbe",
+        "secondary-fixed-dim": "#4edea3",
+        "inverse-on-surface": "#eaf1ff",
+        "error": "#ba1a1a",
+        "secondary": "#006c49",
+        "on-secondary-container": "#00714d",
+        "primary-container": "#1a2b3c",
+        "outline-variant": "#c4c6cd",
+        "on-tertiary-container": "#a88c69",
+        "on-secondary": "#ffffff"
+      },
+      fontFamily: {
+        "headline": ["Manrope", "sans-serif"],
+        "body": ["Inter", "sans-serif"],
+        "label": ["Inter", "sans-serif"]
       },
     },
   },
-  plugins: [],
+  plugins: [
+    require('@tailwindcss/typography'),
+    require('@tailwindcss/forms'),
+  ],
 };
 export default config;

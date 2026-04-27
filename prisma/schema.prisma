@@ -1,0 +1,182 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id           String    @id @default(uuid())
+  name         String
+  email        String    @unique
+  mobile       String
+  passwordHash String
+  role         String    // "DEVELOPER" | "BUYER" | "ADMIN"
+  companyName  String?   // For Developer
+  address      String?
+  reraId       String?   // For Developer
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  projects     Project[] @relation("DeveloperProjects")
+  documents    Document[]
+  buyerProjects ProjectBuyer[]
+}
+
+model State {
+  id        String   @id @default(uuid())
+  code      String   @unique // e.g., "MH", "DL"
+  name      String
+  
+  templates ComplianceTemplate[]
+  projects  Project[]
+}
+
+model ComplianceTemplate {
+  id            String   @id @default(uuid())
+  stateId       String
+  name          String
+  frequency     String   // "monthly", "quarterly"
+  
+  state         State    @relation(fields: [stateId], references: [id])
+  templateItems TemplateItem[]
+}
+
+model TemplateItem {
+  id                  String             @id @default(uuid())
+  complianceTemplateId String
+  name                String
+  authority           String             @default("State Authority")
+  isRequired          Boolean            @default(true)
+  
+  template            ComplianceTemplate @relation(fields: [complianceTemplateId], references: [id])
+  complianceItems     ComplianceItem[]
+}
+
+model Project {
+  id                 String   @id @default(uuid())
+  name               String
+  city               String
+  stateId            String
+  reraId             String?
+  type               String   // "Residential" | "Commercial"
+  startDate          DateTime
+  expectedEndDate    DateTime
+  developerId        String
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+  
+  developer          User     @relation("DeveloperProjects", fields: [developerId], references: [id])
+  state              State    @relation(fields: [stateId], references: [id])
+
+  towers             Tower[]
+  milestones         Milestone[]
+  complianceItems    ComplianceItem[]
+  documents          Document[]
+  buyers             ProjectBuyer[]
+  invites            BuyerInvite[]
+  progressUpdates    ProgressUpdate[]
+}
+
+model Tower {
+  id              String   @id @default(uuid())
+  projectId       String
+  name            String
+  floors          Int
+  flatsCount      Int
+  progressPercent Float    @default(0)
+  
+  project         Project  @relation(fields: [projectId], references: [id])
+  progressUpdates ProgressUpdate[]
+}
+
+model Milestone {
+  id              String    @id @default(uuid())
+  projectId       String
+  name            String
+  plannedDate     DateTime
+  actualDate      DateTime?
+  status          String    // "NOT_STARTED" | "IN_PROGRESS" | "COMPLETED"
+  
+  project         Project   @relation(fields: [projectId], references: [id])
+  progressUpdates ProgressUpdate[]
+}
+
+model ComplianceItem {
+  id               String   @id @default(uuid())
+  projectId        String
+  templateItemId   String
+  status           String   // "NOT_STARTED" | "IN_PROGRESS" | "COMPLETED"
+  fileUrl          String?
+  comments         String?
+  lastUpdated      DateTime @updatedAt
+  
+  project          Project       @relation(fields: [projectId], references: [id])
+  templateItem     TemplateItem  @relation(fields: [templateItemId], references: [id])
+}
+
+model Document {
+  id           String   @id @default(uuid())
+  projectId    String
+  name         String
+  type         String   // "APPROVAL" | "CONTRACT" | "NOC" | "OTHER"
+  uploadedById String
+  fileUrl      String
+  uploadedDate DateTime @default(now())
+
+  project      Project  @relation(fields: [projectId], references: [id])
+  uploadedBy   User     @relation(fields: [uploadedById], references: [id])
+}
+
+model ProgressUpdate {
+  id              String   @id @default(uuid())
+  projectId       String
+  towerId         String?
+  milestoneId     String?
+  progressPercent Float
+  comment         String?
+  photoUrl        String?
+  date            DateTime @default(now())
+
+  project         Project     @relation(fields: [projectId], references: [id])
+  tower           Tower?      @relation(fields: [towerId], references: [id])
+  milestone       Milestone?  @relation(fields: [milestoneId], references: [id])
+}
+
+model ProjectBuyer {
+  id        String   @id @default(uuid())
+  projectId String
+  userId    String
+  towerName String?
+  flatNo    String?
+  linkedAt  DateTime @default(now())
+
+  project   Project  @relation(fields: [projectId], references: [id])
+  user      User     @relation(fields: [userId], references: [id])
+
+  @@unique([projectId, userId])
+}
+
+model BuyerInvite {
+  id        String   @id @default(uuid())
+  token     String   @unique
+  projectId String
+  email     String
+  towerName String?
+  flatNo    String?
+  used      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  project   Project  @relation(fields: [projectId], references: [id])
+}
+
+model ContactMessage {
+  id        String   @id @default(uuid())
+  name      String
+  email     String
+  message   String
+  status    String   @default("UNREAD") // "UNREAD", "CONTACTED", "RESOLVED"
+  createdAt DateTime @default(now())
+}
